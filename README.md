@@ -13,13 +13,22 @@ time you play, each game is translated and compiled for your computer.
 
 | | Needed | Optional |
 |---|---|---|
-| The Chaos Engine | CD32 disc image (BIN/CUE with the music, or ISO) | the 2 OCS/ECS floppies, CHAOS.DAT from the DOS version (its status display) |
+| The Chaos Engine | CD32 disc image (BIN/CUE with the music, or ISO) | the 2 OCS/ECS floppies, CHAOS.DAT from the DOS version for the DOS HUD. |
 | The Chaos Engine 2 | the 3 AGA floppies | the 3 OCS/ECS floppies |
 
 Floppies can be IPF or ADF. Either game works without the other.
 
-It adds widescreen, 60 fps, twin-stick controls, saved games, side-by-side split screen in the second game, and
-controller settings in the menus.
+New Features:
+- 60fps mode interpolated from the original games 25fps.
+- Widescreen Mode
+- 240 pixel tall view similar to Megadrive and SNES (224) rather than the default 198 roughly pixel view from Amiga.
+- DOS HUD support (see screenshots)
+- Twin stick style shooting rather than the press fire to shoot in direction
+- Saved games to replace passwords
+- Switch between OCS/ECS (A500/A600) mode and CD32 mode on the fly depending on your preference. (OCS and AGA available for Chaos Engine 2)
+- Vertical and horizontal split screen mode (Chaos Engine 2 only)
+- Extended audio driver for 8 channels instead of the default 4 on the Amiga.
+- Extended control remapping to make use of modern gamepads rather than just Directions & 1 Button
 
 **Computer:** any 64-bit PC (no AVX or other newer instructions are used) with Windows 10 or later or Linux with glibc 2.28
 or later, or a Mac with macOS 11.7 or later. More notes for each system are in the README.txt of the download.
