@@ -1,0 +1,47 @@
+# address  name                      comment   (names ending in ? are educated guesses)
+000000  cd32_start                 ; open libs, alloc chip RAM, CacheControl, timer+VBlank ints, cd.device
+000252  cd32_read_joyports         ; ReadJoyPort(1)->d0, ReadJoyPort(0)->d1; dir nibble via table $2C4, red button -> bit7
+0002C4  cd32_dir_table             ; 16-entry JPF direction -> game direction bits
+0002D4  cd32_load_file             ; a0=path a1=dest: dos Open+Read whole file, stops CD audio first
+0003B6  cd32_cur_track             ; currently playing CD track (0 = none)
+0003BA  cd32_play_cd_track         ; d0 = track (0 = stop), via cd.device
+00047E  cd32_poll                  ; per-frame: restart CD track when it finishes, task priority
+0004CA  cd32_timer_trampoline      ; lowlevel timer int -> (cd32_timer_handler)
+0004DA  cd32_vblank_trampoline     ; lowlevel VBlank int -> (cd32_vblank_handler)
+0004EE  cd32_joyports_init         ; SetJoyPortAttrs: game controller / mouse per detected type
+000544  cd32_joyports_reset
+00057A  cd32_shutdown              ; free everything, back to OS
+0006CC  graphics_base
+0006D0  dos_base
+0006D4  lowlevel_base
+0006D8  chipmem_block
+0006E8  cd32_timer_handler         ; set by install_timer_int
+0006F4  cd32_vblank_handler        ; swapped per screen by the set_vbl_* routines
+00072C  joyport0_raw
+000730  joyport1_raw
+0017A0  game_entry
+0017D6  game_init                  ; clear BSS, PAL/NTSC test via VPOSR, globals at A5=$2BF4A
+001988  title_restart              ; after game over / quit
+001994  new_game
+0019C6  level_start                ; level index in $E2C(a5)
+001B68  main_loop                  ; one iteration per frame; mode in $C8A(a5)
+0020CE  quit_to_title              ; key $1B (Esc)
+004BF8  audio_silence              ; zero all 4 Paula channels
+004C3C  dma_setup?
+005230  set_buffers?
+0053A2  set_vbl_ingame?            ; installs vbl_5A62, enables 50 Hz timer
+005A62  vbl_ingame?
+005648  vbl_screen_5648
+0056BC  vbl_screen_56BC
+00589E  vbl_screen_589E
+0058FE  vbl_screen_58FE
+0059EE  vbl_screen_59EE
+005B0A  timer_tick_sound?          ; called from timer_int_50hz
+005FFE  blit_clear?
+011D10  timer_int_50hz             ; frame counter $83E(a5)++, sound tick
+011D34  install_timer_int
+011F1C  read_input                 ; joyports -> $74/$75(a5), buttons $823/$824, fire edges $711
+016F42  reset_game_state?
+017AFE  load_resource              ; d0 = class<<8 | index; 53 callers
+017E20  load_file_cd0              ; "cd0:"+name, retries cd1..cd3
+02BF4A  globals                    ; A5 base for all game variables

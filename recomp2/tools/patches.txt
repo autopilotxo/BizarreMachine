@@ -1,0 +1,47 @@
+# Changes to the recompiled code (tools/m68k2c.py):
+#   ADDR -C code     C code run before the instruction at ADDR (image offset, hex)
+#   ADDR +C code     C code run after it
+#   ADDR OLD NEW     constant OLD of the instruction becomes NEW
+
+# The start-up check of the original floppy's special track. There is no floppy drive here and the
+# game runs from the extracted files, so the host reports the original disk and the routine goes
+# straight on to what follows the check ($191A4).
+0188BC -C host_original_disk(); f_0191A4(esp_); return;
+
+# [audio] channels = 8: sound effects on four extra Paula channels (src/sound8.c)
+015FB8 +C if (g_paula8) cpu.a[0] = sound8_fx_record(cpu.a[0]);
+01605C -C if (g_paula8) { if (sound8_voice()) return; RTS(); }
+015E5E -C if (g_paula8) sound8_stop();
+015E92 -C if (g_paula8 && sound8_volume()) { RTS(); }
+
+# [video] smooth and wide: the game is about to draw its objects, note where everything is (src/scene.c)
+00208C -C cheats_frame(); scene_capture();
+
+# [input] controls = modern: twin stick (src/twinstick.c)
+0002E6 -C if (twin_control()) { RTS(); }
+0020FC -C twin_move();
+
+# The main menu: ONE PLAYER & CPU, TWO PLAYER, OPTIONS, QUIT, CHEATS, and the cheats (src/menu.c)
+00D738 -C menu_names();
+00D77E -C menu_text(rd16(cpu.a[7]));
+00D856 -C wr16(cpu.a[7], menu_last());
+00D862 3 9
+00D862 -C if (rd16(cpu.a[7]) > menu_last()) wr16(cpu.a[7], 9);
+00D86A -C menu_fire();
+0016FC -C cheats_new_game();
+
+# Saved games (src/savegame.c). Loading goes the way of ENTER PASSWORD without asking for one
+0016FE -C save_level_done();
+00172A -C save_level_start();
+00D8C2 -C if (save_loading()) { cpu.d[0] = 1; RTS(); }
+00CD46 -C if (save_loading()) { cpu.d[0] = 0; cpu.z = 1; cpu.n = 0; RTS(); }
+
+# The pause menu, instead of PAUSED and R RETRY / Q QUIT
+01D9CA -C if (pause_menu()) { RTS(); }
+
+# Cheats
+000890 -C cheats_damage();
+000B52 -C if (cheats_life()) { RTS(); }
+
+# The start-up turns the screen blue for a moment before the intro: black
+000104 f 0

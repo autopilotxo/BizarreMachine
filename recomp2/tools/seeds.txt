@@ -1,0 +1,20 @@
+# Extra code entry points (image offsets, hex) that the disassembler cannot find on its own.
+# Without them the code still runs, in the interpreter (src/interp68k.c), which reports the address.
+# sound driver: jsr table(pc,d0.w) into runs of tiny routines
+165CC
+165CE
+165D0
+165D2
+16290
+16292
+16294
+16296
+# reached through level and object data
+54E2
+E55C
+EFC2
+F6E0
+F7B0
+10148
+104AA
+10548

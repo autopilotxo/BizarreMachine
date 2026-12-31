@@ -1,0 +1,341 @@
+# Tall playfield (tall_view = 1: 200 lines, ring 208; tall_view = 2: 240 lines, ring 256 = last column): constants that change from the 176-line ring to a 208-line ring.
+# ADDR  OLD  NEW   (hex; any immediate or displacement equal to OLD in that instruction)
+# Ring: 209 lines x 48 bytes per plane = $2730 (was 177 lines = $2130); wrap 208 lines = $2700 (was 176 = $2100)
+003A46 2100 2700 3000   ; cmpi.w #$2100, d0
+003A4C 2100 2700 3000   ; subi.w #$2100, d0
+003AF6 2100 2700 3000   ; addi.w #$2100, d1
+003BB6 2100 2700 3000   ; lea.l $2100(a0), a0
+003BBE 2130 2730 3030   ; move.l $2130(a6), $2130(a0)
+003BC4 4260 4E60 6060   ; move.l $4260(a6), $4260(a0)
+003BCA 6390 7590 9090   ; move.l $6390(a6), $6390(a0)
+003BD0 84C0 9CC0 C0C0   ; adda.l #$84c0, a0
+003BD6 84C0 9CC0 C0C0   ; adda.l #$84c0, a6
+003BDE 2130 2730 3030   ; move.l $2130(a6), $2130(a0)
+003BE4 4260 4E60 6060   ; move.l $4260(a6), $4260(a0)
+003BEA 6390 7590 9090   ; move.l $6390(a6), $6390(a0)
+003BF0 84C0 9CC0 C0C0   ; suba.l #$84c0, a0
+003BF6 84C0 9CC0 C0C0   ; suba.l #$84c0, a6
+003C02 10958 13958 18158   ; adda.l #$10958, a6
+003C08 10958 13958 18158   ; adda.l #$10958, a0
+003C1A 2100 2700 3000   ; addi.w #$2100, d0
+003CC8 2100 2700 3000   ; lea.l $2100(a6), a6
+003CD0 2130 2730 3030   ; move.l $2130(a6), $2130(a0)
+003CD6 4260 4E60 6060   ; move.l $4260(a6), $4260(a0)
+003CDC 6390 7590 9090   ; move.l $6390(a6), $6390(a0)
+003CE2 84C0 9CC0 C0C0   ; adda.l #$84c0, a0
+003CE8 84C0 9CC0 C0C0   ; adda.l #$84c0, a6
+003CF0 2130 2730 3030   ; move.l $2130(a6), $2130(a0)
+003CF6 4260 4E60 6060   ; move.l $4260(a6), $4260(a0)
+003CFC 6390 7590 9090   ; move.l $6390(a6), $6390(a0)
+003D02 84C0 9CC0 C0C0   ; suba.l #$84c0, a0
+003D08 84C0 9CC0 C0C0   ; suba.l #$84c0, a6
+003D14 10958 13958 18158   ; adda.l #$10958, a6
+003D1A 10958 13958 18158   ; adda.l #$10958, a0
+003D2A 2100 2700 3000   ; cmpi.w #$2100, d1
+003D30 2100 2700 3000   ; subi.w #$2100, d1
+004260 2130 2730 3030   ; move.l #$2130, d3
+0042E8 2130 2730 3030   ; move.l #$2130, d3
+004790 2130 2730 3030   ; move.l #$2130, d3
+005306 10980 13980 18180   ; move.l #$10980, d1
+005390 2130 2730 3030   ; move.l #$2130, $7da(a5)
+005638 2130 2730 3030   ; addi.l #$2130, d0
+005784 2100 2700 3000   ; subi.w #$2100, d3
+015F92 84C0 9CC0 C0C0   ; adda.l #$84c0, a0
+015F9E 6390 7590 9090   ; suba.l #$6390, a0
+02222E 2130 2730 3030   ; adda.w #$2130, a0
+# visible/ring height in lines (176 -> 208)
+003DDE B0 D0 100   
+003DF0 B0 D0 100   
+003DF8 B0 D0 100   
+003E24 B0 D0 100   
+0040FE B0 D0 100   
+# tile rows: 11 -> 13 (new_game), dirty-row bitmap loops 12 -> 14
+001994 B D 10   
+003C24 B D 10   
+003C42 B D 10   
+003D40 B D 10   
+003D6A B D 10   
+# set_buffers: the three (now larger) playfield buffers live in the extra chip RAM above 2 MB
+005304 +C if (g_tall) cpu.a[1] = 0x00200008u;
+# copper wrap position is an 8-bit line number ($38 + lines before wrap - 2): a wrap below the
+# visible window (line >= 256) is parked at line 255
+0057A2 +C if (g_tall == 1 && (unsigned)rd8(cpu.a[5] + 0x1102) + rd8(cpu.a[5] + 0x847) - 2 > 0xFF) { SETB(cpu.d[0], 0xFF); wr8(cpu.a[0], 0xFF); }
+0057AC +C if (g_tall == 1 && (unsigned)rd8(cpu.a[5] + 0x1102) + rd8(cpu.a[5] + 0x847) - 1 > 0xFF) { SETB(cpu.d[0], 0xFF); wr8(cpu.a[0], 0xFF); }
+# vertical scroll: the per-row dirty-tile bitmaps (one long per tile row, 12 -> 14 rows) are shifted
+# a row up/down: 10 -> 12 rows copied, starting from the end of the table ($104C -> $1054)
+003A7C 9 B E   
+003B26 9 B E   
+003A98 104C 1054 1060   
+003AFE 104C 1054 1060   
+# camera: centre the player in the 200-line view (88 -> 100) and stop at the map's bottom edge
+# (clamp (height-11)*16 assumed 176 visible lines; take off another 24)
+01DA2C 58 64 78   
+01DA3C +C if (g_tall) SETW(cpu.d[0], (u16)(cpu.d[0] - (g_tall == 2 ? 64 : 24)));
+# DOS-style HUD (hud = dos): remember the game's base register when the status bar is updated,
+# so the native HUD can read scores, lives, health etc.
+01DD4E +C hud_note_a5(cpu.a[5]);
+# music = amiga: the shop (hire/equipment screen) plays the Amiga shop tune like the floppy
+# version (music driver song $E) instead of CD track 3
+00DC48 +C if (g_amiga_music) cpu.d[0] = 0;
+00DC56 +C if (g_amiga_music) cpu.d[0] = 0xE;
+# music = amiga: the select-game screen plays the floppy title theme (music driver song 4, as
+# the floppy version does at the same point, $B81E) instead of CD track 4
+0105EE +C if (g_amiga_music) cpu.d[0] = 4;
+0105F6 +C if (g_amiga_music) cpu.d[0] = 0;
+# 240-line view: "lines left before the ring wraps" ($10F6) starts at 255 as a never-wraps value, which
+# was larger than the 176/208-line rings; a 256-line ring needs 256 (and a word store at $4108)
+0040E6 FF FF 100
+004274 FF FF 100
+004710 FF FF 100
+004108 +C if (g_tall == 2) wr16(cpu.a[5] + 0x10F6, cpu.d[1] & 0xFFFF);
+# clearing a playfield buffer (sub_005E18): $588 lines of 48 bytes = the original $10980-byte buffer;
+# clear the whole enlarged buffer ($13980 / $18180 bytes) so no old data is left in the extra lines
+005E5C 588 688 808
+# sprite depth sort (sub_0120BE / sub_01214A): sprites go into 240 per-line buckets covering screen
+# lines -16..223, so in the taller views sprites further down (and tall sprites near the top) were
+# never drawn. The tall views use 512 buckets (lines -128..383) moved to spare RAM: counts at
+# $300000 (512 bytes), slots at $300200 (512 x 8)
+0120C8 +C if (g_tall) cpu.a[0] = 0x300000u;
+0120CC +C if (g_tall) cpu.a[1] = 0x300200u;
+012154 +C if (g_tall) cpu.a[0] = 0x300000u;
+012158 +C if (g_tall) cpu.a[1] = 0x300200u;
+012204 +C if (g_tall) cpu.a[1] = 0x300200u;
+012208 +C if (g_tall) cpu.a[0] = 0x300000u;
+0122EC +C if (g_tall) cpu.a[0] = 0x300000u;
+0122F4 3B 7F
+0120DE 10 80
+012166 10 80
+0120E2 F0 200
+01216A F0 200
+01220C EF 1FF
+# front-end frame rate (menu_fps = 25): the menus, character select and shop (VBlank handler $58FE)
+# release a finished frame on every VBlank, so they run at 50 fps where the CD32 is too slow to; hold
+# each finished frame ($ABB set by sub_005D7E) for a second VBlank, as gameplay ($56BC) does
+005970 +C menu_vbl_keep(cpu.a[5]);
+005976 +C menu_vbl_hold(cpu.a[5]);
+# graphics = ocs: the floppy intro. The CD32 game still holds it (entry $A2DA: script at $A77A timed to
+# title.mod by frame cues at $A62A, ProTracker player $62EC/$6398; it falls into sub_00A46A when fire
+# is pressed). The floppy's sngarc2.bin and title.mod are served from chaos_ocs (ocsgfx.c), so the
+# logo cards before it ($A244) become the floppy's too. Run it in place of the CD32 intro ($7AD4).
+# The CD32 intro leaves its screen buffers set up by sub_005534 ($A90/$A94, used by the menus): do the same.
+007AD4 -C if (g_ocs_intro) { u32 sp_ = cpu.a[7]; PUSH32(0x00017AD4u); f_00A2DA(cpu.a[7]); CALL_CHECK(sp_, 0x00017AD4u); PUSH32(0x00017AD4u); f_005534(cpu.a[7]); CALL_CHECK(sp_, 0x00017AD4u); RTS(); }
+# graphics = ocs: the floppy players menu (src/ocsmenu.c) in place of the CD32 one over the group picture
+00F88A -C if (g_ocs_graphics) { int r_ = ocs_players_menu(); if (r_ == 2) goto L_00BFDC; if (r_) return; RTS(); }
+# graphics = ocs: archive members drawn differently on the floppy (ocsmenu_member) are loaded from chaos_ocs
+017AFE -C if (g_ocs_graphics) { unsigned n_ = ocsmenu_member(cpu.d[0] & 0xFFFF, cpu.a[0], cpu.d[1]); if (n_) { wr32(cpu.a[5] + 0x83A, n_); cpu.d[1] = (n_ + 1) & ~1u; RTS(); } }
+# ---------------------------------------------------------------------------------------------
+# graphics = ocs: character select and shop with the floppy art (src/ocsmenu.c serves the floppy's
+# icon bank sngarc/06, the hire background sngarc/27, am_equip/am_dead and palette $13).
+# The floppy bank is laid out differently: offsets in code become the floppy's ...
+00D0B2 3084 3854 @ocs
+00D15C 6C84 7774 @ocs
+00D17A 6784 7134 @ocs
+00D278 6784 7134 @ocs
+00D286 6C84 7774 @ocs
+00D2A0 6C84 7774 @ocs
+00E84C 6784 7134 @ocs
+00E85A 6C84 7774 @ocs
+00D3AE 2E44 3584 @ocs
+00D448 ACC4 C454 @ocs
+00D512 2F04 3674 @ocs
+00DEFA 15A04 161D4 @ocs
+00DFCA 15A04 161D4 @ocs
+00DFF0 10DC4 10E64 @ocs
+00E0D6 10DC4 10E64 @ocs
+# ... and items the CD32 draws as 4 bitplanes + a colour set ($7F6/$7F8: planes 4-7 filled from
+# $7F8) are 5-bitplane frames on the floppy, drawn in the screen's 32 colours: floppy frame size,
+# the 5-plane blit setup of the same width ($31CA 48, $3226 64, $3282 80, $32DE 16, $333A 32 px)
+# and its source step ($3952), no colour set
+00C2C2 3C0 4B0 @ocs
+00C2BE +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C2D0 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001C2D6u); f_003282(cpu.a[7]); CALL_CHECK(sp_, 0x0001C2D6u); }
+00C2D6 1E 28 @ocs
+00C354 180 1E0 @ocs
+00C360 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C368 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001C36Eu); f_003226(cpu.a[7]); CALL_CHECK(sp_, 0x0001C36Eu); }
+00C36E 18 20 @ocs
+00C38E C0 F0 @ocs
+00C398 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C3B6 480 5A0 @ocs
+00C3AE +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C3C0 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001C3C6u); f_0031CA(cpu.a[7]); CALL_CHECK(sp_, 0x0001C3C6u); }
+00C3C6 12 18 @ocs
+00C3E6 40 50 @ocs
+00C3F6 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C402 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001C408u); f_0032DE(cpu.a[7]); CALL_CHECK(sp_, 0x0001C408u); }
+00C408 6 8 @ocs
+00C438 200 280 @ocs
+00C434 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C446 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001C44Cu); f_00333A(cpu.a[7]); CALL_CHECK(sp_, 0x0001C44Cu); }
+00C44C C 10 @ocs
+00C4F2 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C53E +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00C558 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00D1DC +C if (g_ocs_graphics) SETW(cpu.d[6], (u16)((cpu.d[6] & 0xFFFF) / 8 * 10));
+00D1F4 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00D200 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001D206u); f_0032DE(cpu.a[7]); CALL_CHECK(sp_, 0x0001D206u); }
+00D206 6 8 @ocs
+00D32E 40 50 @ocs
+00D338 +C if (g_ocs_graphics) wr8(cpu.a[5] + 0x7F6, 0);
+00D356 +C if (g_ocs_graphics) { u32 sp_ = cpu.a[7]; PUSH32(0x0001D35Cu); f_0032DE(cpu.a[7]); CALL_CHECK(sp_, 0x0001D35Cu); }
+00D35C 6 8 @ocs
+# [audio] channels = 8: sound effects on four extra Paula channels (src/sound8.c)
+02B06C +C if (g_paula8) cpu.a[0] = sound8_fx_record(cpu.a[0]);
+02B110 -C if (g_paula8) { if (sound8_voice()) return; RTS(); }
+02AF12 -C if (g_paula8) sound8_stop();
+# [video] smooth = 1: in-between gameplay frames at 50 fps, after the AGA fan patch (src/interp50.c)
+001D90 -C if (interp50_frame()) return;
+0019C6 -C interp50_reset();
+001DAA -C interp50_after();
+# [input] controls = modern: twin stick, after the floppy version's twin stick mod (src/twinstick.c)
+019C40 -C if (twin_control()) return;
+01AB88 -C if (twin_redirect()) goto L_019C40;
+012F40 +C if (twin_step()) return;
+012F54 -C if (twin_obj_end()) return;
+002B6E -C { int r_ = twin_draw(); if (r_ == 1) return; if (r_ == 2) RTS(); }
+015750 -C twin_bullet();
+# specials: swap with the CPU partner on pad_swap (Select) only (specials_frame in src/twinstick.c);
+# the CD32 game's green + yellow pad combination is skipped (the keyboard's swap key still works)
+01636E -C specials_frame();
+0163A8 -C goto L_0163C8;
+# ---------------------------------------------------------------------------------------------
+# [video] wide = 1: a 16:9 view, 426 x 240 (needs tall_view = 2). The playfield rows grow from 48
+# to 64 bytes (384 -> 512 pixels): 29 tile columns are drawn (28 shown with the fine scroll), the
+# display fetches 64 bytes a line (chipset.c), and everything that knew a row was 48 bytes, the
+# 21-column dirty-tile masks or the 320/336-pixel view width changes with it.
+# ring: 256 lines x 64 bytes per plane = $4000, +1 line = $4040 (planes at 1..4 x $4040)
+003A46 2100 4000 @wide
+003A4C 2100 4000 @wide
+003AF6 2100 4000 @wide
+003BB6 2100 4000 @wide
+003C1A 2100 4000 @wide
+003CC8 2100 4000 @wide
+003D2A 2100 4000 @wide
+003D30 2100 4000 @wide
+005784 2100 4000 @wide
+003BBE 2130 4040 @wide
+003BDE 2130 4040 @wide
+003CD0 2130 4040 @wide
+003CF0 2130 4040 @wide
+004260 2130 4040 @wide
+0042E8 2130 4040 @wide
+004790 2130 4040 @wide
+005390 2130 4040 @wide
+005638 2130 4040 @wide
+02222E 2130 4040 @wide
+003BC4 4260 8080 @wide
+003BE4 4260 8080 @wide
+003CD6 4260 8080 @wide
+003CF6 4260 8080 @wide
+003BCA 6390 C0C0 @wide
+003BEA 6390 C0C0 @wide
+003CDC 6390 C0C0 @wide
+003CFC 6390 C0C0 @wide
+015F9E 6390 C0C0 @wide
+003BD0 84C0 10100 @wide
+003BD6 84C0 10100 @wide
+003BF0 84C0 10100 @wide
+003BF6 84C0 10100 @wide
+003CE2 84C0 10100 @wide
+003CE8 84C0 10100 @wide
+003D02 84C0 10100 @wide
+003D08 84C0 10100 @wide
+015F92 84C0 10100 @wide
+# buffer = 8 plane blocks ($20200); the horizontal-scroll fix-up copies rowbytes - 8 = 56 bytes a
+# plane line (14 longs, was 10) and steps to the next buffer by the size less those 56
+003C02 10958 201C8 @wide
+003C08 10958 201C8 @wide
+003D14 10958 201C8 @wide
+003D1A 10958 201C8 @wide
+005306 10980 20200 @wide
+003BBC 9 D @wide
+003CCE 9 D @wide
+005E62 18 20 @wide
+# row bytes: 48 -> 64 (the sprite routines also draw the status bar, 48 bytes a row: they take the
+# row size from $ABC(a5), which the status bar code sets to 48 while it draws)
+003A3C 30 40 @wide
+003AEA 30 40 @wide
+00477C 30 40 @wide
+0040F4 30 40 @wide
+00396A 30 40 @wide
+0039A6 30 40 @wide
+00536C 30 40 @wide
+002C52 30 {rd16(cpu.a[5]+0xABE)} @wide
+002D6E 30 {rd16(cpu.a[5]+0xABE)} @wide
+002E4A 30 {rd16(cpu.a[5]+0xABE)} @wide
+003160 30 {rd16(cpu.a[5]+0xABE)} @wide
+0031BC 30 {rd16(cpu.a[5]+0xABE)} @wide
+003CC0 2E 3E @wide
+0041F6 2E 3E @wide
+0046F4 300 400 @wide
+# tile columns 21 -> 29: the row loops (4 columns a pass, 5 -> 7 passes), the dirty-row pointer
+# step after a row (2 -> 3 bytes walked), the column masks
+004326 4 6 @wide
+0047B8 4 6 @wide
+0046EE 6 7 @wide
+004B76 6 7 @wide
+003C3A 1FFFFE 1FFFFFFE @wide
+003D38 1FFFFF 1FFFFFFF @wide
+003D62 FFFFF FFFFFFF @wide
+004304 1FFFFF 1FFFFFFF @wide
+004310 1FFFFF 1FFFFFFF @wide
+00479C 1FFFFF 1FFFFFFF @wide
+0047A8 1FFFFF 1FFFFFFF @wide
+# sprites: right clip and the dirty-mask limit 336 -> 464; the mask tables (dat_003E84) are rebuilt
+# for 29 columns by wide_init (src/wide.c), unaligned set $54 -> $74 bytes on
+00537A 150 1D0 @wide
+003E2C 150 1D0 @wide
+003E72 54 74 @wide
+# camera: centre the player (160 -> 216) and stop 27 columns before the map's right edge
+01DA14 A0 D8 @wide
+01DA20 14 1B @wide
+01DA2A -C if (g_wide && (s16)cpu.d[0] < 0) SETW(cpu.d[0], 0);
+# objects woken up / spawned around the view: x up to view + 32 (+$190 -> +$200), and in the
+# taller views y up to view + 32 too (+$110 -> +$130/$150)
+0126E8 190 200 @wide
+01D704 190 200 @wide
+0126EC 110 130 150
+01D708 110 130 150
+# objects kept on screen (sub_01DB80): 288 -> 400 across, 144 -> 176/208 down
+01DB92 120 190 @wide
+01DBB6 90 B0 D0
+# the view centre for map areas (sub_01D116): 160 -> 216 across, 88 -> 100/120 down
+01D122 A0 D8 @wide
+01D12A 58 64 78
+# centred overlays (sub_015B86) and text clip
+015BAE A0 D8 @wide
+0221EE 140 1B0 @wide
+# messages drawn as sprites over the view (GET READY $23B4, PAUSED $1E1A): +56 to stay centred
+0023B4 60 98 @wide
+# PAUSED: centred across (-7), above the pause menu in the middle of the view
+001E1A 80 79 79
+001E1A 80 B1 @wide
+001E1E 40 2E 42
+001D96 -C tilecheck();
+# sprite dirty-tile marking: keep within the 17-row tables (they overran into $10EC-$10F4)
+003F48 -C if (mask_clip(0)) RTS();
+003F00 -C if (mask_clip(1)) RTS();
+017682 -C dbg_level();
+# animated map blocks ($F38: breakable blocks, doors) only run while within the view: widen the window
+01EDE0 E 10 12
+01EDAA 16 1E @wide
+00E0DE -C ocs_bar_source(0);
+00DFD2 -C ocs_bar_source(1);
+00D3BE +C ocs_bank_copy(0x2E44);
+00D536 +C ocs_bank_copy(0x2F04);
+# saved games (src/savegame.c): autosave before each next level, restore at level_start,
+# the OCS front end's new game / saved game / password choice, no password screen after a world,
+# and the level title card waits for a button
+00207A -C save_autosave();
+0019CA -C save_level_start();
+010650 -C { int r_ = ocs_game_start(); if (r_ < 0) return; if (r_ == 1) goto L_010664; if (r_ == 2) { cpu.a[7] += 4; RTS(); } }
+00C110 -C goto L_00C114;
+00F63C -C cpu.a[0] = card_text_record();
+005FF2 -C card_wait();
+# in-game pause: CONTINUE / OPTIONS / QUIT (src/ocsmenu.c, pause_menu)
+001E66 -C { int r_ = pause_menu(); if (r_ < 0) return; if (r_ == 1) goto L_0020CE; goto L_001EF8; }
+001DE0 -C pause_snapshot();
+# graphics = cd32: the extended menus on the CD32 players screen (src/ocsmenu.c, cd32_main_menu)
+00F9E4 -C if (!g_ocs_graphics) { cd32_main_text(); goto L_00FA0E; }
+00FA14 -C if (!g_ocs_graphics && cd32_menu_return) wr8(cpu.a[5] + 0xDAB, rd8(cpu.a[5] + 0xDAB) | 1);
+00FA94 -C if (!g_ocs_graphics) { int r_ = cd32_main_menu(); if (r_ < 0) return; if (r_ == 3) goto L_00FB72; if (r_ == 4) { u32 sp_ = cpu.a[7]; PUSH32(0x0001FA98u); f_00F88A(cpu.a[7]); if (cpu.a[7] > sp_) return; } RTS(); }

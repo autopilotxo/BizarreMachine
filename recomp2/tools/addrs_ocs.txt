@@ -1,0 +1,3 @@
+# addresses tools/addrmap.py can't work out: A1200 A500
+140F6 1416E   # flash colours by world
+1250A 1261A   # the split screen's interrupt routine (rewritten)

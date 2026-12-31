@@ -1,0 +1,24 @@
+# Extra code entry points the disassembler cannot find on its own (address in the unpacked image).
+# jsr table(pc,d0.w) targets in the sound driver: each instruction start is a tiny routine.
+2B344
+2B346
+2B348
+2B34A
+2B34C
+2B34E
+2B680
+2B682
+2B684
+2B686
+2B688
+2B68A
+# floppy intro (dead in the CD32 game; run for graphics = ocs): entry, and the script cue table owner
+A2DA
+2B82
+# script inline code ("FD00 F900" then code, run by jsr 2(a0) at $12CDA); found missing on level 2-4
+29D3C
+29D48
+29D54
+2AA84
+2AA90
+2AA9C

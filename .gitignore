@@ -1,0 +1,28 @@
+# made from the games' own programs: never in here
+/recomp/gen/
+/recomp2/gen/
+/recomp2/gen_ocs/*.c
+/recomp2/gen_ocs/funcs.h
+/recomp/build*/
+/recomp2/build*/
+# game files
+chaos1_cd32/
+chaos_ocs/
+chaos2_aga/
+chaos2_ocs/
+ce1data/
+music/
+disks/
+STATUS.GFX
+extras.dat
+*.ipf
+*.adf
+*.iso
+*.bin
+*.cue
+# results
+/combined/release/
+/combined/downloads/
+/combined/out-*/
+__pycache__/
+*.o
