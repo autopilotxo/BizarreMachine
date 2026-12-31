@@ -57,8 +57,8 @@ They appear in `combined/release`:
 |---|---|
 | `BizarreMachine-v100-Windows_x64.zip` | Windows |
 | `BizarreMachine-v100-Linux_x64.tar.xz` | Linux, Steam Deck |
-| `BizarreMachine-v100-macOS_arm64.zip` | Apple Silicon Macs |
-| `BizarreMachine-v100-macOS_x64.zip` | Intel Macs |
+| `BizarreMachine-v100-macOS-AppleSilicon_arm64.zip` | Apple Silicon Macs |
+| `BizarreMachine-v100-macOS-Intel_x64.zip` | Intel Macs |
 
 The build stops if a package has translated game code in it, or needs a newer processor than the first 64-bit ones. To have
 it look for game data as well, put the folders that setup makes (`chaos1_cd32`, `chaos_ocs`, `chaos2_aga`, `chaos2_ocs`) in

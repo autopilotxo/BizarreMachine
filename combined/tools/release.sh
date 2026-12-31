@@ -82,6 +82,6 @@ mkdir -p "$E/zig"; cp -a $(ls -d $ZT/ziglang/zig $ZT/ziglang/zig.exe 2>/dev/null
 cp setup/README.txt "$P/README.txt"; [ $T != windows ] || sed -i 's/$/\r/' "$P/README.txt"
 python3 tools/licences.py "$P/LICENCES.txt"; python3 tools/check_release.py "$P"
 case $T in linux) python3 tools/check_cpu.py "$P/ChaosEngine" "$P/ChaosEngineSetup";; windows) python3 tools/check_cpu.py "$P/ChaosEngine.exe" "$P/ChaosEngineSetup.exe";; esac      # any 64-bit processor will do
-case $T in windows) OUT=Windows_x64;; linux) OUT=Linux_x64;; mac-arm) OUT=macOS_arm64;; mac-intel) OUT=macOS_x64;; esac; OUT=BizarreMachine-$TAG-$OUT
+case $T in windows) OUT=Windows_x64;; linux) OUT=Linux_x64;; mac-arm) OUT=macOS-AppleSilicon_arm64;; mac-intel) OUT=macOS-Intel_x64;; esac; OUT=BizarreMachine-$TAG-$OUT
 case $T in linux) tar -C "$N" -cf - "Chaos Engine" | xz -T0 -6 > $R/$OUT.tar.xz;; *) (cd "$N"; zip -qry9 out.zip "Chaos Engine"; mv out.zip "$H/$R/$OUT.zip");; esac
 echo "$N" > $W/last-$T; ls -la $R/$OUT.*
